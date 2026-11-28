@@ -19,6 +19,11 @@ void Enemy::render(sf::RenderWindow& window) const
 	window.draw(shape);
 }
 
+void Enemy::takeDamage(float amount)
+{
+	health -= amount;
+}
+
 bool Enemy::isDead() const
 {
 	return health <= 0.f;

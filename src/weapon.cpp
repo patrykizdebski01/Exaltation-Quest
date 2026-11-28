@@ -106,7 +106,7 @@ float Greatsword::get_damage() const {
 }
 
 //Used by enemies later: for each enemy call  sword->hits(enemy.getPosition(), enemy.radius)
-bool Greatsword::hits(const sf::Vector2f &position, const float &radius) const {
+bool Greatsword::hits(const sf::Vector2f& position, const float& radius) {
   if (!is_swinging())
     return false;
   sf::Vector2f offset = position - getPosition();
@@ -171,7 +171,7 @@ float FireAura::get_damage() const {
 }
 
 //Used by enemies later:  if (aura->is_ticking() && aura->hits(enemy.getPosition(), enemy.radius)) ...
-bool FireAura::hits(const sf::Vector2f &position, const float &radius) const {
+bool FireAura::hits(const sf::Vector2f &position, const float &radius) {
   sf::Vector2f offset = position - getPosition();
   float distance = std::sqrt(offset.x * offset.x + offset.y * offset.y);
   return distance <= param::fire_aura_radius + radius;

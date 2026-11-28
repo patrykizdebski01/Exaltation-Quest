@@ -165,6 +165,14 @@ enemies.erase(
                  [](const Enemy &e) { return e.isDead(); }),
   enemies.end());
 
+//Every weapon, checked against every enemy
+for (std::shared_ptr<Weapon>& weapon : weapons) {
+    for (Enemy& e : enemies) {
+        if (weapon->hits(e.shape.getPosition(), e.radius))
+            e.takeDamage(weapon->get_damage());
+    }
+}
+
 //Stop enemies overlapping each other
 for (std::size_t i = 0; i < enemies.size(); ++i) {
   for (std::size_t j = i + 1; j < enemies.size(); ++j) {

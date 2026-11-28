@@ -1,4 +1,4 @@
-#pragma once
+
 // EMPTY FOR NOW. Still to add here (brief: some form of AI or physics):
 //  - an Enemy class that chases the player
 //  - spawning enemies just off screen on a timer, more of them as time goes on
@@ -15,10 +15,11 @@ struct Enemy
 {
 	sf::CircleShape shape;
 	float speed = 115.f;
-	float radius = 30.f;
-	float health = 10.f;
+	float radius = 100.f;
+	float health = 24.f;
 
 	void update(float dt, const sf::Vector2f& playerPos);
 	void render(sf::RenderWindow& window) const;
+	void takeDamage(float amount);
 	bool isDead() const;
 };
