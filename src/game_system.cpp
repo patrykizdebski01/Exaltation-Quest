@@ -22,6 +22,7 @@ sf::Texture GameSystem::grass;
 sf::RectangleShape GameSystem::ground;
 bool GameSystem::grass_loaded = false;
 float GameSystem::elapsed = 0.f;
+bool GameSystem::boss_spawned = false;
 
 static std::mt19937 engine((std::random_device())());
 static sf::Clock spawn_clock;
@@ -60,20 +61,35 @@ void GameSystem::place_relics() {
 }
 //Spawns one enemy at a random position at least min_distance from the player
 void GameSystem::spawn_enemy() {
-    std::uniform_real_distribution<float> angle_dist(0.f, 2.f * 3.14159265f);
-    std::uniform_real_distribution<float> dev_dist(0.f, param::deviation);
-    const float angle = angle_dist(engine);
-    const float distance = param::min_distance + dev_dist(engine);
-    const sf::Vector2f pos = player.getPosition() +
-        sf::Vector2f(std::cos(angle) * distance, std::sin(angle) * distance);
+  std::uniform_real_distribution<float> angle_dist(0.f, 2.f * 3.14159265f);
+  std::uniform_real_distribution<float> dev_dist(0.f, param::deviation);
+  const float angle = angle_dist(engine);
+  const float distance = param::min_distance + dev_dist(engine);
+  const sf::Vector2f pos = player.getPosition() +
+      sf::Vector2f(std::cos(angle) * distance, std::sin(angle) * distance);
 
-    Enemy e;
-    e.radius = param::enemy_radius;
-    e.shape.setRadius(param::enemy_radius);
-    e.shape.setOrigin(sf::Vector2f(param::enemy_radius, param::enemy_radius));
-    e.shape.setFillColor(sf::Color::Red);
-    e.shape.setPosition(pos);
-    enemies.push_back(e);
+  Enemy e;
+  e.radius = param::enemy_radius;
+  e.shape.setRadius(param::enemy_radius);
+  e.shape.setOrigin(sf::Vector2f(param::enemy_radius, param::enemy_radius));
+  e.shape.setFillColor(sf::Color(255, 0, 0, 90));
+  e.shape.setPosition(pos);
+  enemies.push_back(e);
+}
+void GameSystem::spawn_boss() {
+  boss_spawned = true;
+  Enemy e;
+  e.boss = true;
+  e.health = param::boss_health;
+  e.speed = param::boss_speed;
+  e.radius = param::boss_radius;
+  e.score = param::boss_score;
+  e.shape.setRadius(param::boss_radius);
+  e.shape.setOrigin(sf::Vector2f(param::boss_radius, param::boss_radius));
+  e.shape.setFillColor(sf::Color(255, 0, 0, 90));
+  //Appears a screen's distance away, to the right of the player
+  e.shape.setPosition(player.getPosition() + sf::Vector2f(param::min_distance, 0.f));
+  enemies.push_back(e);
 }
 void GameSystem::init() {
   //Lines round the edge of the map and round every screen-sized square,
@@ -112,11 +128,12 @@ void GameSystem::reset() {
   camera.setCenter(player.getPosition());
 
   //The warrior starts with the greatsword
+  weapons.clear();
   weapons.push_back(std::make_shared<Greatsword>());
   LevelUp::clean();
   place_relics();
-
   enemies.clear();
+  boss_spawned = false;
   spawn_clock.restart();
 }
 
@@ -139,7 +156,7 @@ void GameSystem::update(const float &dt) {
         Menu::record_run(player.score, player.kills);
 
         // Return to the main menu.
-        Menu::state = GameState::Menu;
+        Menu::state = GameState::GameOver;
 
         // Stop updating the game.
         return;
@@ -165,26 +182,61 @@ void GameSystem::update(const float &dt) {
     }
   }
   //Spawn enemies on a timer
-if (spawn_clock.getElapsedTime().asSeconds() >= param::spawn_interval) {
-  spawn_clock.restart();
-  spawn_enemy();
-}
+  //At the end of the run the boss appears, and the normal spawning stops
+  if (!boss_spawned && elapsed >= param::run_length)
+    spawn_boss();
+  if (!boss_spawned && spawn_clock.getElapsedTime().asSeconds() >= param::spawn_interval) {
+    spawn_clock.restart();
+    spawn_enemy();
+  }
 
 //Move enemies toward the player
 for (Enemy &e : enemies)
   e.update(dt, player.getPosition());
+//Enemies touching the player hurt it
+const float touch_player_radius = param::player_radius;       // local copies, so we don't bind the
+const float contact_dps = param::enemy_damage_per_second;     // constexpr members to a reference
+for (const Enemy &e : enemies) {
+  if (distance_between(e.shape.getPosition(), player.getPosition())
+        < touch_player_radius + e.radius)
+    player.health -= contact_dps * dt;
+}
+if (player.health < 0.f)
+  player.health = 0.f;
 
-//Despawn dead enemies
+//Reward the player for every enemy that just died, then remove them
+const float xp_reward = param::enemy_xp;    // a local copy, because gain_xp takes a reference
+bool boss_killed = false;
+for (const Enemy &e : enemies) {
+  if (e.isDead()) {
+    enemy_killed(e.score);                  // +1 kill and this enemy's score
+    if (e.boss)
+      boss_killed = true;
+    else
+      player.gain_xp(xp_reward);
+  }
+}
 enemies.erase(
   std::remove_if(enemies.begin(), enemies.end(),
                  [](const Enemy &e) { return e.isDead(); }),
   enemies.end());
 
+//Killing the boss finishes the run. Gold earned depends on the score.
+if (boss_killed) {
+  player.gold += player.score / param::score_per_gold;
+  Menu::record_run(player.score, player.kills);
+  Menu::state = GameState::GameOver;
+  return;
+}
+
 //Every weapon, checked against every enemy
+const float hit_cooldown = param::enemy_hit_cooldown;
 for (std::shared_ptr<Weapon>& weapon : weapons) {
     for (Enemy& e : enemies) {
-        if (weapon->hits(e.shape.getPosition(), e.radius))
+        if (e.hit_timer <= 0.f && weapon->hits(e.shape.getPosition(), e.radius)) {
             e.takeDamage(weapon->get_damage());
+            e.hit_timer = hit_cooldown;
+        }
     }
 }
 
@@ -204,19 +256,13 @@ for (std::size_t i = 0; i < enemies.size(); ++i) {
     }
   }
 }
-    //The camera follows the player
-  camera.setCenter(player.getPosition());
-  //FOR TESTING LEVEL UPS ONLY 
-  static bool l_was_down = false;
-  bool l_down = sf::Keyboard::isKeyPressed(sf::Keyboard::L);
-  if (l_down && !l_was_down)
-    player.gain_xp(player.xp_to_next);
-  l_was_down = l_down;
-  if (player.xp >= player.xp_to_next){
-    LevelUp::show();
-    player.level_up();
-  }
-  //FOR TESTING LEVEL UPS ONLY ^^^^
+//The camera follows the player
+camera.setCenter(player.getPosition());
+//Level up when enough XP has been collected
+if (player.xp >= player.xp_to_next) {
+  LevelUp::show();
+  player.level_up();
+}
 
 
 }

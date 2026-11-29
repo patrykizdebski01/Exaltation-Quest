@@ -48,7 +48,7 @@ int main() {
 
 
     gs::init();
-
+    Menu::load_scores();
     sf::Clock clock;
 
     //main game loop

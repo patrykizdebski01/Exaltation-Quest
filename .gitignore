@@ -59,4 +59,5 @@
 # my additions
 build/
 out/
+build/bin/scores.txt
 # End of https://www.toptal.com/developers/gitignore/api/c++,visualstudiocode

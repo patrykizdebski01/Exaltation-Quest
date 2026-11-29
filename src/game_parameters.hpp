@@ -11,12 +11,12 @@ struct Parameters{
   static constexpr float player_speed = 300.f;
   static constexpr float player_health = 100.f;
   static constexpr float xp_first_level = 10.f;   // XP needed for the first level up
-  static constexpr float run_length = 1200.f;     // a run lasts 20 minutes
+  static constexpr float run_length = 300.f;     // a run lasts 5 minutes
   // Grass
   static constexpr bool show_grid = false;        // the white lines round every screen (for debugging)
   static constexpr float grass_scale = 2.f;       // the 32 x 32 grass tile is drawn twice as big
 
-  static constexpr float xp_growth = 1.3f;        // each level needs this many times more XP than the last
+  static constexpr float xp_growth = 1.35f;        // each level needs this many times more XP than the last
   // Relics
   static constexpr float relic_radius = 30.f;
   static constexpr float relic_draw_size = 64.f;                 // how big a relic's sprite is drawn on the map (2 x 32)                    // size of a relic on the map
@@ -63,7 +63,8 @@ struct Parameters{
   static constexpr float axe_speed = 350.f;
   static constexpr float axe_lifetime = 1.2f;
   static constexpr float axe_spin = 720.f;
-  static constexpr float axe_radius = 14.f;
+  static constexpr float axe_radius = 28.f; // original :14.f
+  static constexpr float axe_draw_size = 64.f; // make axe sprite bigger than original 32x32
   static constexpr float axe_damage = 14.f;
 
   // Enemies
@@ -71,4 +72,18 @@ struct Parameters{
   static constexpr float deviation = 150.f;
   static constexpr float spawn_interval = 0.6f;
   static constexpr float enemy_radius = 15.f;
+  static constexpr float enemy_damage_per_second = 12.f;   // health lost per second, per enemy touching you
+  static constexpr float enemy_hit_cooldown = 0.25f;   // seconds an enemy ignores weapon hits after being hit
+  static constexpr float enemy_xp = 1.f;      // XP the player gets per kill
+  static constexpr int enemy_score = 10;      // score the player gets per kill
+  static constexpr float enemy_draw_size = 64.f;    // how big a skeleton sprite is drawn (2 x 32)
+  static constexpr bool show_hitboxes = false;      // set to true to see the collision circles
+  
+  // Boss
+  static constexpr float boss_health = 600.f;
+  static constexpr float boss_speed = 90.f;
+  static constexpr float boss_radius = 40.f;
+  static constexpr float boss_draw_size = 128.f;   // 4 x 32
+  static constexpr int boss_score = 1000;
+  static constexpr int score_per_gold = 10;        // gold earned = score / 10
 };

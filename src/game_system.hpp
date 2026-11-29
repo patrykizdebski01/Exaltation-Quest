@@ -35,4 +35,6 @@ protected:
   //Puts one of each relic in a random place on the map
   static void place_relics();
   static void spawn_enemy();
+  static bool boss_spawned;        // with the other statics
+  static void spawn_boss();        // in the protected section
 };

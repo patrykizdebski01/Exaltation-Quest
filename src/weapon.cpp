@@ -5,6 +5,7 @@
 #include "levelup.hpp"
 #include "sprites.hpp"
 
+
 using param = Parameters;
 using gs = GameSystem;
 
@@ -129,6 +130,7 @@ FireAura::FireAura() : Weapon() {
   }
   //Only the outline is drawn, so you can still see inside the aura
   setFillColor(sf::Color::Transparent);
+  setOutlineColor(sf::Color(255, 140, 0));   // orange
   setOutlineThickness(2.f);
   _cooldown = param::fire_aura_interval;
 }
@@ -172,9 +174,11 @@ float FireAura::get_damage() const {
 
 //Used by enemies later:  if (aura->is_ticking() && aura->hits(enemy.getPosition(), enemy.radius)) ...
 bool FireAura::hits(const sf::Vector2f &position, const float &radius) {
+  if (!_ticking)
+    return false;
   sf::Vector2f offset = position - getPosition();
-  float distance = std::sqrt(offset.x * offset.x + offset.y * offset.y);
-  return distance <= param::fire_aura_radius + radius;
+    float distance = std::sqrt(offset.x * offset.x + offset.y * offset.y);
+    return distance <= param::fire_aura_radius + radius;
 }
 
 // ---------- Throwing Axes ----------
@@ -205,25 +209,31 @@ void ThrowingAxes::update(const float &dt) {
 
 //Four axes, one in each diagonal direction, starting on the player
 void ThrowingAxes::throw_axes() {
-  const float diagonal = 0.70710678f;   // 1 / square root of 2, so diagonals are not faster
-  const float x[4] = {-diagonal, diagonal, -diagonal, diagonal};
-  const float y[4] = {-diagonal, -diagonal, diagonal, diagonal};
+  const float d = 0.70710678f;   // 1 / square root of 2, so diagonals are not faster
+  const sf::Vector2f directions[4] = {
+    sf::Vector2f(-d, -d),   // up-left
+    sf::Vector2f( d, -d),   // up-right
+    sf::Vector2f(-d,  d),   // down-left
+    sf::Vector2f( d,  d)    // down-right
+  };
   for (int i = 0; i < 4; ++i) {
     Axe axe;
     axe.position = gs::player.getPosition();
-    axe.direction = sf::Vector2f(x[i], y[i]);
+    axe.direction = directions[i];
     axe.life = param::axe_lifetime;
     axe.angle = 0.f;
     _axes.push_back(axe);
   }
 }
+
 void ThrowingAxes::draw_icon(sf::RenderWindow &window, const sf::Vector2f &position, const float &size) const {
   Sprites::draw(window, Icon::axe, position + sf::Vector2f(size / 2.f, size / 2.f), size);
+  
 }
 //Each thrown axe is the axe sprite, spinning round its middle
 void ThrowingAxes::render(sf::RenderWindow &window) const {
   for (const Axe &axe : _axes)
-    Sprites::draw(window, Icon::axe, axe.position, param::sprite_size, axe.angle);
+    Sprites::draw(window, Icon::axe, axe.position, param::axe_draw_size, axe.angle);
 }
 
 std::string ThrowingAxes::get_name() const {
