@@ -67,6 +67,7 @@ void GameSystem::spawn_enemy() {
         sf::Vector2f(std::cos(angle) * distance, std::sin(angle) * distance);
 
     Enemy e;
+    e.radius = param::enemy_radius;
     e.shape.setRadius(param::enemy_radius);
     e.shape.setOrigin(sf::Vector2f(param::enemy_radius, param::enemy_radius));
     e.shape.setFillColor(sf::Color::Red);
