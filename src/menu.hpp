@@ -20,7 +20,8 @@ enum class GameState
     Paused,     // Pause screen
     Controls,   // Controls screen
     Graphics,   // Graphics screen
-    GameOver    // Game over screen
+    GameOver,    // Game over screen
+    Victory
 };
 
 // Stores the score and kills from one completed run.

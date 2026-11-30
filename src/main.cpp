@@ -144,7 +144,8 @@ int main() {
 
 
                 //GAME OVER SCREEN
-                else if (Menu::state == GameState::GameOver) {
+                else if (Menu::state == GameState::GameOver ||
+                    Menu::state == GameState::Victory) {
 
                     if (event.key.code == sf::Keyboard::R) {
                         gs::init();

@@ -222,12 +222,14 @@ enemies.erase(
   enemies.end());
 
 //Killing the boss finishes the run. Gold earned depends on the score.
+// Killing the boss finishes the run. Gold earned depends on the score.
 if (boss_killed) {
-  player.gold += player.score / param::score_per_gold;
-  Menu::record_run(player.score, player.kills);
-  Menu::state = GameState::GameOver;
-  return;
+    player.gold += player.score / param::score_per_gold;
+    Menu::record_run(player.score, player.kills);
+    Menu::state = GameState::Victory;
+    return;
 }
+
 
 //Every weapon, checked against every enemy
 const float hit_cooldown = param::enemy_hit_cooldown;

@@ -99,13 +99,13 @@ void Menu::record_run(int score, int kills)
 }
 
 
-// Draw the menu screen.
+//Draw menu screen
 void Menu::draw(sf::RenderWindow& window)
 {
-    // Text to display on the left side.
+    //Text to display on the left side
     std::string text;
 
-    // Main menu.
+    //Main menu
     if (state == GameState::Menu)
     {
         text = "MAIN MENU\n\n"
@@ -115,7 +115,7 @@ void Menu::draw(sf::RenderWindow& window)
             "4  Quit";
     }
 
-    // Pause menu.
+    //Pause menu
     else if (state == GameState::Paused)
     {
         text = "PAUSED\n\n"
@@ -124,7 +124,7 @@ void Menu::draw(sf::RenderWindow& window)
             "M  Main Menu";
     }
 
-    // Controls screen.
+    //Controls screen
     else if (state == GameState::Controls)
     {
         text = "CONTROLS\n\n"
@@ -132,7 +132,7 @@ void Menu::draw(sf::RenderWindow& window)
             "ESC - Back";
     }
 
-    // Graphics screen.
+    //Graphics screen
     else if (state == GameState::Graphics)
     {
         text = "GRAPHICS\n\n"
@@ -145,10 +145,19 @@ void Menu::draw(sf::RenderWindow& window)
             (fullscreen ? "ON" : "OFF");
     }
 
-    // Game over screen.
+    // Game over screen
     else if (state == GameState::GameOver)
     {
         text = "GAME OVER\n\n"
+            "R  Restart\n"
+            "M  Main Menu";
+    }
+
+    //Victory screen
+    else if (state == GameState::Victory)
+    {
+        text = "YOU WIN!\n\n"
+            "The boss has been defeated!\n\n"
             "R  Restart\n"
             "M  Main Menu";
     }
