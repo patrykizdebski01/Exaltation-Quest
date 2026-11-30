@@ -20,6 +20,10 @@ public:
   virtual void render(sf::RenderWindow &window) const;
   //Draws the weapon's icon inside a HUD slot. position = top left of the slot, size = width and height.
   virtual void draw_icon(sf::RenderWindow &window, const sf::Vector2f &position, const float &size) const = 0;
+  //How much damage this weapon deals per hit (scaled by level and relics)
+  virtual float get_damage() const = 0;
+  //Is an enemy touching this weapon's attack right now?
+  virtual bool hits(const sf::Vector2f& position, const float& radius) = 0;
 
 protected:
   //Seconds until the weapon can attack again
@@ -41,7 +45,7 @@ public:
   bool is_swinging() const;
   float get_damage() const;
   //Is a circle (an enemy, later) touching the swing right now?
-  bool hits(const sf::Vector2f &position, const float &radius) const;
+  bool hits(const sf::Vector2f &position, const float &radius) override;
 
 protected:
   void swing();
@@ -63,7 +67,7 @@ public:
   bool is_ticking() const;
   float get_damage() const;
   //Is a circle (an enemy, later) inside the aura?
-  bool hits(const sf::Vector2f &position, const float &radius) const;
+  bool hits(const sf::Vector2f &position, const float &radius);
 
 protected:
   bool _ticking = false;
