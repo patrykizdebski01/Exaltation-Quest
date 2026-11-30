@@ -37,8 +37,6 @@ add_executable(equest src/main.cpp
     src/game_system.cpp
     src/game_system.hpp
     src/game_parameters.hpp
-    src/settings.cpp
-    src/settings.hpp
     src/menu.cpp
     src/menu.hpp
     src/enemy.cpp

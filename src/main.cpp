@@ -20,7 +20,7 @@ void applyGraphics(sf::RenderWindow& window)
     {
         window.create(
             sf::VideoMode::getDesktopMode(),
-            "Survivor",
+            "Exaltation Quest",
             sf::Style::Fullscreen
         );
     }
@@ -28,7 +28,7 @@ void applyGraphics(sf::RenderWindow& window)
     {
         window.create(
             resolutions[Menu::resolution],
-            "Survivor",
+            "Exaltation Quest",
             sf::Style::Default
         );
     }
@@ -41,7 +41,7 @@ int main() {
     //game window
     sf::RenderWindow window(
         sf::VideoMode(par::game_width, par::game_height),
-        "Survivor"
+        "Exaltation Quest"
     );
 
     window.setVerticalSyncEnabled(true);
