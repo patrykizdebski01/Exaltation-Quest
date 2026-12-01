@@ -3,6 +3,9 @@
 #include <SFML/Graphics.hpp>
 #include <vector>
 
+
+// The Weapon class represents a weapon that the player can use in the game.
+// It inherits from sf::ConvexShape, so it can be drawn as a shape in the world.  
 class Weapon : public sf::ConvexShape {
 public:
   Weapon();              

@@ -5,9 +5,11 @@
 #include "game_system.hpp"
 #include "game_parameters.hpp"
 
+// Type aliases for easier access to the game system and parameters
 using param = Parameters;
 using gs = GameSystem;
 
+// Static member variable definitions for the LevelUp class
 bool LevelUp::shown = false;
 std::vector<LevelUpChoice> LevelUp::choices;
 bool LevelUp::key_was_down[3] = {false, false, false};
@@ -15,6 +17,7 @@ bool LevelUp::key_was_down[3] = {false, false, false};
 //How many different weapons there are in make_weapon. Add one here when you make a new weapon.
 static const int weapon_count = 3;
 
+// Creates a new weapon based on the given ID. The ID corresponds to a specific weapon type.
 std::shared_ptr<Weapon> LevelUp::make_weapon(const int &id) {
   switch (id) {
     case 0:
@@ -25,29 +28,34 @@ std::shared_ptr<Weapon> LevelUp::make_weapon(const int &id) {
       return std::make_shared<ThrowingAxes>();
   }
 }
-
+// Displays the level-up screen with available choices for the player to select from.
 void LevelUp::show() {
   choices.clear();
 
   //Every weapon the player has that is not at the top level can be upgraded
   for (const std::shared_ptr<Weapon> &weapon : gs::weapons) {
+    // If the weapon's level is less than the maximum level, add it to the list of choices for upgrading
     if (weapon->get_level() < param::weapon_max_level) {
       LevelUpChoice choice;
       choice.weapon = weapon;
       choice.is_new = false;
-      choices.push_back(choice);
+      choices.push_back(choice); // Add the weapon to the list of choices for upgrading
     }
   }
 
   //Every weapon the player does not have yet can be picked up, if there is a free slot
   if (static_cast<int>(gs::weapons.size()) < param::weapon_slots) {
+    // Loop through all possible weapon IDs and create a new weapon for each ID.
+    
     for (int id = 0; id < weapon_count; ++id) {
       std::shared_ptr<Weapon> candidate = make_weapon(id);
       bool owned = false;
       for (const std::shared_ptr<Weapon> &weapon : gs::weapons) {
+        // Check if the player already owns a weapon of the same type (by comparing names). If so, mark it as owned.
         if (weapon->get_name() == candidate->get_name())
           owned = true;
       }
+      // If the player does not already own that weapon, add it to the list of choices for picking up a new weapon.
       if (!owned) {
         LevelUpChoice choice;
         choice.weapon = candidate;
@@ -56,28 +64,32 @@ void LevelUp::show() {
       }
     }
   }
-
-  //Nothing to offer (everything is maxed out), so carry on playing
+  //Nothing to offer, so carry on playing.
   if (choices.empty())
     return;
 
   //Shuffle and keep the first few
-  static std::mt19937 engine((std::random_device())());
-  std::shuffle(choices.begin(), choices.end(), engine);
+  static std::mt19937 engine((std::random_device())());  //Mersenne Twister random number generator for shuffling the choices
+  std::shuffle(choices.begin(), choices.end(), engine);  //Shuffles the choices randomly to present different options to the player each time the level-up screen is shown
+  // If there are more choices than the allowed number of level-up choices, erase the excess choices from the vector.
   if (static_cast<int>(choices.size()) > param::levelup_choices)
     choices.erase(choices.begin() + param::levelup_choices, choices.end());
-
-  //If the player is already holding a key, it must be let go and pressed again to count
+  // If the player is already holding a key, it must be let go and pressed again to count
+  // This prevents the player from accidentally picking a choice by holding down a key when the level-up screen appears.
   for (int i = 0; i < 3; ++i)
     key_was_down[i] = true;
   shown = true;
 }
-
+// Updates the level-up screen, checking for player input to select a choice.
 void LevelUp::update(const float &dt) {
   (void)dt;   // nothing moves while the screen is open
+  // Check if the player has pressed one of the keys (1, 2, or 3) to select a choice. 
+  // If a key is pressed and was not down in the previous frame, call the choose() function with the corresponding index.
   for (int i = 0; i < 3; ++i) {
+    // Check if the key corresponding to the choice index (1, 2, or 3) is currently pressed.
     bool down = sf::Keyboard::isKeyPressed(static_cast<sf::Keyboard::Key>(sf::Keyboard::Num1 + i)) ||
                 sf::Keyboard::isKeyPressed(static_cast<sf::Keyboard::Key>(sf::Keyboard::Numpad1 + i));
+    // If the key is pressed and was not down in the previous frame, and the index is within the range of available choices, call the choose() function with the corresponding index.            
     if (down && !key_was_down[i] && i < static_cast<int>(choices.size())) {
       choose(i);
       return;
@@ -86,16 +98,17 @@ void LevelUp::update(const float &dt) {
   }
 }
 
+// Renders the level-up screen, displaying the available choices and their details.
 void LevelUp::choose(const int &index) {
-  LevelUpChoice choice = choices[index];
+  LevelUpChoice choice = choices[index];  // Get the selected choice based on the index provided.
   if (choice.is_new)
-    gs::weapons.push_back(choice.weapon);
+    gs::weapons.push_back(choice.weapon); // If the choice is a new weapon, add it to the player's list of weapons.
   else
-    choice.weapon->upgrade();
-  choices.clear();
-  shown = false;
+    choice.weapon->upgrade();             // If the choice is an upgrade for an existing weapon, call the upgrade() function on that weapon to enhance its attributes.
+  choices.clear();                        // Clear the choices after the player has made a selection.
+  shown = false;                          
 }
-
+// Renders the level-up window across the screen
 void LevelUp::render(sf::RenderWindow &window) {
   const float screen_width = param::game_width;
   const float screen_height = param::game_height;

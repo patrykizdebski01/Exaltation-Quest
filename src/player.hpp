@@ -1,16 +1,23 @@
 #pragma once
 #include <SFML/Graphics.hpp>
 
+
+// The Player class represents the player character in the game. 
+// It inherits from sf::CircleShape, so it can be drawn as a circle in the world.   
+// The player has attributes such as health, level, experience points, gold, kills, score, and multipliers for damage, cooldown, and speed. 
+// The player can gain experience points, level up, and update its position based on input.
+
 class Player : public sf::CircleShape {
 public:
   Player();
-  //Moves the player with W A S D and keeps it inside the map
+  // Updates the player's position based on input and keeps the player inside the map boundaries. 
   void update(const float &dt);
-  //Adds XP. The level up itself is checked in GameSystem::update.
+  // Adds experience points to the player. 
+  // If the player has enough experience points to level up, it calls level_up() to increase the player's level and adjust the experience required for the next level.
   void gain_xp(const float &amount);
-  //Takes the XP for the current level and makes the next level harder
+  // This function is called when the player has enough experience points to level up. It increases the player's level by 1, subtracts the experience points required for the current level from the player's total experience points, and multiplies the experience required for the next level by a growth factor.
   void level_up();
-  //Shown in the HUD
+  // Player attributes
   float max_health;
   float health;
   int level;
@@ -19,8 +26,7 @@ public:
   int gold;
   int kills;
   int score;
-  //Which way the sprite faces. The picture faces right, so it is flipped when this is true.
-  bool facing_left;
+  bool facing_left; //Which way the sprite faces. The picture faces right, so it is flipped when this is true.
   //Changed by relics. 1.0 means no change.
   float damage_multiplier;
   float cooldown_multiplier;
