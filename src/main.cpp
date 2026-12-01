@@ -3,18 +3,21 @@
 #include "game_system.hpp"
 #include "menu.hpp"
 
+//type aliases for easier access to the game system and parameters
 using gs = GameSystem;
 using par = Parameters;
 
-//Graphics
+///Apply the graphics settings from the menu to the game window
 void applyGraphics(sf::RenderWindow& window)
 {
+    //array of the available resolutions
     const sf::VideoMode resolutions[] = {
         sf::VideoMode(1280, 720),
         sf::VideoMode(1600, 900),
         sf::VideoMode(1920, 1080)
     };
-
+    //applies fullscreen or windowed mode based on the menu settings
+    //asks the OS for the desktop resolution if fullscreen is enabled, otherwise uses the selected resolution from the menu
     if (Menu::fullscreen)
     {
         window.create(
@@ -23,6 +26,7 @@ void applyGraphics(sf::RenderWindow& window)
             sf::Style::Fullscreen
         );
     }
+    //applies the selected resolution from the menu if fullscreen is disabled
     else
     {
         window.create(
@@ -34,7 +38,7 @@ void applyGraphics(sf::RenderWindow& window)
 
     window.setVerticalSyncEnabled(true);
 }
-
+//The main function of the game
 int main() {
 
     //game window
@@ -42,22 +46,21 @@ int main() {
         sf::VideoMode(par::game_width, par::game_height),
         "Exaltation Quest"
     );
-
+    //enable vertical sync to prevent screen tearing
     window.setVerticalSyncEnabled(true);
 
-
+    //initialize the game system and load saved scores
     gs::init();
     Menu::load_scores();
     sf::Clock clock;
 
     //main game loop
     while (window.isOpen()) {
-
+        //calculate the time elapsed since the last frame
         float dt = clock.restart().asSeconds();
 
+        //process events (keyboard, mouse, window close, etc.)
         sf::Event event;
-
-        
         while (window.pollEvent(event)) {
 
             
@@ -166,14 +169,14 @@ int main() {
             }
         }
 
-        //Update the game while playing
+        //Update the game while playing (not paused or in the menu)
         if (Menu::state == GameState::Playing) {
             gs::update(dt);
         }
 
         //Draw everything
         window.clear();
-
+        //Draw the game if playing, otherwise draw the menu
         if (Menu::state == GameState::Playing) {
             gs::render(window);
         }
