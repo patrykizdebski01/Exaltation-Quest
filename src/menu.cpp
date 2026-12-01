@@ -1,5 +1,3 @@
-
-
 #include "menu.hpp"
 
 #include <fstream>

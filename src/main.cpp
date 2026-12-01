@@ -1,4 +1,3 @@
-
 #include <SFML/Graphics.hpp>
 #include "game_parameters.hpp"
 #include "game_system.hpp"
