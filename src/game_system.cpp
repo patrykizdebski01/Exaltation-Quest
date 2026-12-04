@@ -242,10 +242,13 @@ if (boss_killed) {
 }
 
 
-//Every weapon, checked against every enemy
+// Every weapon, checked against every enemy
+// This is O(weapons * enemies) which is okay at the current scale where there are only 3 weapons
 const float hit_cooldown = param::enemy_hit_cooldown;
 for (std::shared_ptr<Weapon>& weapon : weapons) {
     for (Enemy& e : enemies) {
+
+        // If the hit_timer has expired and a weapon hits an enemy, that enemy will take damage and become immune to all weapons for the duration of hit_cooldown
         if (e.hit_timer <= 0.f && weapon->hits(e.shape.getPosition(), e.radius)) {
             e.takeDamage(weapon->get_damage());
             e.hit_timer = hit_cooldown;
@@ -253,22 +256,31 @@ for (std::shared_ptr<Weapon>& weapon : weapons) {
     }
 }
 
-//Stop enemies overlapping each other
+// Stop enemies from overlapping with each other by having two overlapping enemies moved away from each other by half of the overlap each, resulting in the two enemies touching each other again
+// Runs every frame because enemies immediately start overlapping again while chasing the player
+// Each unique pair of enemies is checked once and only once because 'j' starts at 'i + 1' ('i + j' will get checked, but not 'j + i')
+// This would be something to optimise if hordes grow big
 for (std::size_t i = 0; i < enemies.size(); ++i) {
   for (std::size_t j = i + 1; j < enemies.size(); ++j) {
     const float dist = distance_between(enemies[i].shape.getPosition(),
                                         enemies[j].shape.getPosition());
+    // Circles overlap when their centres are closer than the sum of their radii
     const float min_dist = enemies[i].radius + enemies[j].radius;
     if (dist < min_dist && dist > 0.001f) {
+
+      // Unit vector from enemy i to enemy j, the direction to push them apart from
       const sf::Vector2f offset = enemies[j].shape.getPosition() -
                                   enemies[i].shape.getPosition();
       const sf::Vector2f push(offset.x / dist, offset.y / dist);
+
+      // Move each of the enemies half the overlap each in opposite directions
       const float overlap = (min_dist - dist) * 0.5f;
       enemies[i].shape.move(-push * overlap);
       enemies[j].shape.move(push * overlap);
     }
   }
 }
+
 camera.setCenter(player.getPosition());       //The camera follows the player
 //Level up when enough XP has been collected
 if (player.xp >= player.xp_to_next) {
