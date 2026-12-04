@@ -4,6 +4,7 @@
 #include "sprites.hpp"
 #include <cmath>
 
+// Type alias
 using param = Parameters;
 
 // This function gives the player score when an enemy dies
